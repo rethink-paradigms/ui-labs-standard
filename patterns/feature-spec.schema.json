@@ -1,0 +1,41 @@
+{
+  "feature": "auth",
+  "route": "/auth",
+  "description": "Sign-in + sign-up for users.",
+  "entities": [
+    {
+      "name": "AuthUser",
+      "kind": "model",
+      "fields": [
+        { "name": "id", "type": "string", "required": true },
+        { "name": "email", "type": "string", "required": true },
+        { "name": "displayName", "type": "string", "required": true }
+      ]
+    }
+  ],
+  "uiPatterns": [
+    {
+      "type": "form",
+      "name": "LoginForm",
+      "model": "AuthUser",
+      "fields": ["email"]
+    }
+  ],
+  "services": [
+    {
+      "name": "login",
+      "method": "POST",
+      "path": "/auth/login",
+      "requestModel": "AuthUser",
+      "responseModel": "AuthUser"
+    }
+  ],
+  "env": [
+    {
+      "name": "AUTH_API_BASE_URL",
+      "required": true,
+      "scope": "server",
+      "description": "Auth backend base URL."
+    }
+  ]
+}

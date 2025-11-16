@@ -1,5 +1,5 @@
 {
-  "name": "ui-labs-standard",
+  "name": "@rethink-paradigms/ui-labs-standard",
   "version": "1.0.0",
   "description": "Central rulesets and patterns for React UI Labs",
   "type": "module",
