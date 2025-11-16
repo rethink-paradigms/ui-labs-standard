@@ -1,0 +1,13 @@
+{
+  "name": "ui-labs-standard",
+  "version": "1.0.0",
+  "description": "Central rulesets and patterns for React UI Labs",
+  "type": "module",
+  "files": [
+    "rulesets",
+    "patterns",
+    "adapters"
+  ],
+  "license": "MIT"
+  "packageManager": "pnpm@10.22.0"
+}

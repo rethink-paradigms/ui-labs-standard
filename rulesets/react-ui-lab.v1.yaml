@@ -1,0 +1,233 @@
+# rulesets/react-ui-lab.v1.yaml
+
+id: react-ui-lab
+version: 1.0.0
+description: >
+  Standard React/Next.js UI Lab architecture for feature-sliced, LLM-friendly frontends.
+
+defaults:
+  nodeVersion: "20"
+  packageManager: "pnpm"
+
+structure:
+  # Root paths (relative to repo root)
+  appDir: "apps/web/app"
+  featuresDir: "apps/web/features"
+  sharedDir: "apps/web/shared"
+  llmDir: "apps/web/llm"
+  docsDir: "docs"
+
+  # Subfolders inside each feature
+  featureSubdirs:
+    ui: "ui"
+    state: "state"
+    services: "services"
+    models: "models"
+    docs: "docs"
+    tests: "tests"
+    stories: "stories"
+
+  # Subfolders in shared
+  sharedSubdirs:
+    ui: "ui"
+    modelsCore: "models/core"
+    modelsView: "models/view"
+    lib: "lib"
+    state: "state"
+    styles: "styles"
+
+  # Standard filenames that CLI should generate / expect
+  files:
+    projectLlmDoc: "project.llm.md"
+    featurePublic: "public.ts"
+    featureLlmDocSuffix: ".llm.md"
+    featureCapabilities: "capabilities.json"
+    featureMocks: ".mocks.ts"
+    featureConfigPrefix: "feature-"
+    featureConfigSuffix: ".config.json"
+    onboardingDoc: "ONBOARDING.md"
+    featureRegistry: "feature-registry.json"
+
+rules:
+  naming:
+    featureFolderCase: "kebab"     # e.g. "user-profile"
+    componentCase: "Pascal"        # e.g. "UserProfilePage"
+    hookPrefix: "use"              # e.g. "useAuthState"
+    serviceSuffix: "Service"       # e.g. "authService.ts"
+    apiClientSuffix: "ApiClient"   # e.g. "authApiClient.ts"
+    mapperSuffix: "Mappers"        # e.g. "authMappers.ts"
+    modelSuffix: "Model"           # e.g. "AuthUserModel"
+
+  tsx:
+    role: "layout and light view logic"
+    responsibilities:
+      - "Render UI based on props and feature state."
+      - "Contain simple conditional rendering and loops."
+      - "Use design system components from shared/ui."
+    mustNot:
+      - "Call HTTP clients or services directly."
+      - "Perform complex business logic or data transformations."
+      - "Read environment variables or low-level config directly."
+
+  controllers:
+    role: "event handling and coordination between UI, state, and services"
+    responsibilities:
+      - "Handle user events (click, submit, change)."
+      - "Call feature services."
+      - "Update feature state using hooks/stores."
+      - "Prepare props for TSX components."
+    mustNot:
+      - "Call shared HTTP clients directly (go via services)."
+      - "Import files from other features except their public.ts."
+
+  services:
+    role: "orchestrate API calls, map DTOs to feature models"
+    files:
+      apiClientPattern: "*ApiClient.ts"
+      mappersPattern: "*Mappers.ts"
+      servicePattern: "*Service.ts"
+    responsibilities:
+      - "Call backend APIs or server actions via apiClient."
+      - "Use mapper functions to convert API DTOs into Models."
+      - "Expose simple async functions that return Models to controllers."
+    mustNot:
+      - "Export raw HTTP client instances to UI or controllers."
+      - "Reference React hooks or UI components."
+
+  models:
+    role: "single source of truth for type-safe UI domain data"
+    responsibilities:
+      - "Define TypeScript types/interfaces for feature-specific Models."
+      - "Import global domain models from shared/models/core when needed."
+    mustNot:
+      - "Depend on React or UI components."
+      - "Contain business logic."
+
+  docs:
+    featureLlmDoc:
+      sections:
+        - "PURPOSE"
+        - "DATA CONTRACTS"
+        - "PUBLIC API"
+        - "MOCKING"
+        - "AGENT RULES"
+      dualPurpose: true  # top part for humans, bottom for LLM-specific instructions
+
+promotion:
+  shared:
+    threshold: 2  # promote when >=2 features use it
+    process:
+      description: >
+        A model or component starts inside a feature. Once used by at least
+        two distinct features, it should be promoted to shared/models or shared/ui
+        via the CLI to ensure a single canonical definition.
+      cliCommands:
+        promoteModel: "ui-lab promote-model"
+        promoteComponent: "ui-lab promote-component"
+
+  constraints:
+    agents:
+      canWriteShared: false   # default - LLM agents cannot modify shared by themselves
+    humans:
+      requireReviewForSharedChanges: true
+
+patterns:
+  # High-level, repeatable UI patterns the CLI can scaffold.
+  form:
+    description: "Form page for creating/updating a single entity."
+    files:
+      ui:
+        - "<Name>Page.tsx"
+        - "<Name>Form.tsx"
+      controller:
+        - "<Name>Page.controller.ts"
+      services:
+        - "<name>.service.ts"
+      models:
+        - "<name>.models.ts"
+    slots:
+      - "modelName"
+      - "fields"
+  list:
+    description: "List/table view for entities with filters and actions."
+    files:
+      ui:
+        - "<Name>ListPage.tsx"
+        - "<Name>List.tsx"
+      controller:
+        - "<Name>ListPage.controller.ts"
+      services:
+        - "<name>.service.ts"
+      models:
+        - "<name>.models.ts"
+    slots:
+      - "modelName"
+      - "columns"
+      - "filters"
+
+llm:
+  changeManifestRequired: true
+  featureConfigsDir: "apps/web/llm/agents"
+  featureConfigNamePattern: "feature-<feature>.config.json"
+
+  annotations:
+    featurePublicTag: "@feature-public"
+    featureDomainTag: "@domain"
+    featureGlobalTag: "@global"
+
+  rules:
+    - "Agents must read project.llm.md before making any edits."
+    - "Agents must restrict edits to allowedPaths in feature-*.config.json."
+    - "Agents must generate a change manifest describing intent and planned files."
+    - "Agents must prefer modifying ui-schema/configs over rewriting large JSX blocks."
+
+testing:
+  minTestsPerFeature: 2
+  requirements:
+    - "At least one smoke test for the root feature page component."
+    - "At least one test for each public service function."
+  recommendedTools:
+    unit: "Vitest or Jest"
+    ui: "React Testing Library"
+    visual: "Storybook"
+
+rendering:
+  preferServerComponents: true
+  serviceFileSuffixes:
+    server: ".server.ts"
+    client: ".client.ts"
+  guidelines:
+    - "Use server components by default for pages."
+    - "Use server services (*.server.ts) inside server components."
+    - "Use client services (*.client.ts) or React Query inside client components."
+
+observability:
+  requireChangeManifest: true
+  changeManifestFile: "llm/change-manifest.json"
+  loggerModule: "apps/web/shared/lib/logger.ts"
+  loggerInterface:
+    logFunctionName: "log"
+    requiredFields:
+      - "feature"
+      - "level"
+      - "message"
+
+cli:
+  # This tells ui-lab CLI which commands are expected to exist for this ruleset.
+  commands:
+    init:
+      description: "Initialize a repo with the React UI Lab structure."
+    addFeature:
+      description: "Scaffold a new feature island."
+    generate:
+      description: "Generate code from a pattern (form, list, etc.)."
+    syncRules:
+      description: "Sync LLM docs, feature registry, and adapter configs."
+    check:
+      description: "Validate that the repo conforms to this ruleset."
+    promoteModel:
+      description: "Promote a feature model to shared/models."
+    promoteComponent:
+      description: "Promote a feature component to shared/ui."
+    upgradeRules:
+      description: "Upgrade the repo to a newer version of this ruleset."

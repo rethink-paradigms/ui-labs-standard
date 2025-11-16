@@ -1,0 +1,5 @@
+{
+  "name": "form",
+  "description": "Standard form page for creating/updating a single entity.",
+  "slots": ["modelName", "fields"]
+}
