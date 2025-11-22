@@ -8,6 +8,28 @@
     "patterns",
     "adapters"
   ],
+  "exports": {
+    "./rulesets/react-ui-lab.v1.yaml": "./rulesets/react-ui-lab.v1.yaml",
+    "./patterns/*.json": "./patterns/*.json",
+    "./adapters/*.md": "./adapters/*.md"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rethink-paradigms/ui-labs-standard.git"
+  },
+  "keywords": [
+    "react",
+    "architecture",
+    "rulesets",
+    "llm",
+    "standards",
+    "feature-sliced"
+  ],
+  "author": "Rethink Paradigms",
   "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/rethink-paradigms/ui-labs-standard/issues"
+  },
+  "homepage": "https://github.com/rethink-paradigms/ui-labs-standard#readme",
   "packageManager": "pnpm@10.22.0"
 }
