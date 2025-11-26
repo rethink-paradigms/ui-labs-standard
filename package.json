@@ -31,5 +31,12 @@
     "url": "https://github.com/rethink-paradigms/ui-labs-standard/issues"
   },
   "homepage": "https://github.com/rethink-paradigms/ui-labs-standard#readme",
-  "packageManager": "pnpm@10.22.0"
+  "packageManager": "pnpm@10.22.0",
+  "scripts": {
+    "validate": "node scripts/validate.js"
+  },
+  "devDependencies": {
+    "ajv": "^8.12.0",
+    "js-yaml": "^4.1.0"
+  }
 }
